@@ -1,0 +1,80 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Environment variables & secrets (CRITICAL: Do not commit real API keys)
+.env
+.env.*
+!.env.example
+
+# PyTest / Unit Testing / Code Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.nox/
+.hypothesis/
+nosetests.xml
+coverage.xml
+*.cover
+*.pytree
+
+# Code Quality / Linters / Static Analysis
+.flake8
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# Local Databases (SQLite files used in tests/development)
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker local data overrides
+*.user
+
+# IDEs and Editors
+.vscode/
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
