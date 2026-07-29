@@ -1,76 +1,92 @@
-# FinAudit-Py
+# FinAudit-Py 🏦
 
-## Overview
-**FinAudit-Py** is an enterprise-grade automated portfolio audit and risk microservice written in Python. Designed with Fidelity's rigorous standards in mind, this service automates compliance checks on trading portfolios by identifying high-concentration assets and large volume transaction anomalies. It uses **Google Gemini GenAI** to generate executive-ready compliance summaries.
+## 🌟 What is FinAudit-Py?
 
-## Core Technology Stack
+**FinAudit-Py** is an automated portfolio audit and risk microservice written in Python. It acts as an intelligent watchdog for investment portfolios, continuously analyzing transactions to ensure they comply with predefined risk and regulatory thresholds. 
+
+### 🎯 The Problem it Solves
+In modern financial institutions, monitoring thousands of trading portfolios for risk compliance (like over-concentration in a single asset or excessively large trades) is a manual, error-prone, and time-consuming process. Traditional systems often generate raw data alerts that require analysts to spend hours investigating and drafting compliance reports for management.
+
+### 💡 Why is it Useful?
+FinAudit-Py solves this by automating both the **detection** and the **reporting**:
+1. **Automated Risk Engine:** Instantly evaluates portfolios against compliance rules (e.g., flagging transactions > $100,000 or single-asset concentrations > 30%).
+2. **Generative AI Reporting:** Integrates directly with **Google Gemini GenAI** to automatically write human-readable, executive-ready compliance summaries and recommended corrective actions.
+3. **API-First Design:** Built on FastAPI, it can be seamlessly plugged into any existing financial tech stack.
+
+---
+
+## 🛠️ Core Technology Stack
 - **Language:** Python 3.13
 - **Framework:** FastAPI
-- **Database ORM:** SQLAlchemy (with `psycopg` driver for PostgreSQL, falling back to SQLite for local tests)
-- **AI Integration:** Google Gemini API via OpenAI-compatible endpoints
-- **Testing:** PyTest (TDD, mocking out AI dependencies)
+- **Database ORM:** SQLAlchemy (PostgreSQL via `psycopg`, SQLite fallback)
+- **AI Integration:** Google Gemini API (via OpenAI-compatible SDK)
 - **DevOps:** Docker, Docker Compose, GitHub Actions (CI/CD)
+- **Testing:** PyTest (TDD)
 
-## Architecture Diagram & Structure
+---
 
-```
-finaudit-py/
-├── .github/workflows/ci-cd.yml   # CI/CD Pipeline config
-├── app/
-│   ├── api/v1/                   # REST API layer (endpoints & routing)
-│   ├── core/                     # Configuration and DB session setups
-│   ├── models/                   # SQLAlchemy ORM SQL schemas
-│   ├── schemas/                  # Pydantic validation request/response models
-│   ├── services/                 # Business logic: RiskEvaluator & ComplianceSummarizer
-│   └── main.py                   # FastAPI Application Entrypoint
-├── tests/                        # Full PyTest suite
-├── Dockerfile                    # Multi-stage optimized Docker build
-├── docker-compose.yml            # Postgres DB + Web Orchestration
-└── finaudit_postman_collection.json
-```
+## 🚀 Step-by-Step Setup Guide
 
-## Running Locally (Bare Metal)
+You can run this project either natively on your machine or inside a Docker container. **Docker is highly recommended** as it spins up both the API and a PostgreSQL database automatically.
 
-1. Create a virtual environment and activate it:
+### Prerequisites
+- Docker & Docker Compose installed (or Python 3.13 for bare-metal)
+- A Google Gemini API Key. (Get one [here](https://aistudio.google.com/app/apikey))
+
+### 1. Configure your Environment
+1. Clone the repository and navigate into the project folder.
+2. Create a `.env` file in the root directory by copying the example:
    ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: .\venv\Scripts\Activate.ps1
+   cp .env.example .env
    ```
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Set your environment keys in `.env` (copy from `.env.example`):
+3. Open the `.env` file and paste your Gemini API Key:
    ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
+   GEMINI_API_KEY=your_actual_gemini_api_key_here
    ```
-4. Run the server:
-   ```bash
-   uvicorn app.main:app --reload
-   ```
-5. Access Swagger UI docs at `http://localhost:8000/docs`.
 
-## Running with Docker (Production Ready)
+### 2. Run the Application
 
-To launch the multi-container environment with PostgreSQL:
+#### Option A: Using Docker (Recommended)
+This will start both the FastAPI server and a PostgreSQL database.
 ```bash
-# Make sure to provide the Gemini API key through the environment
-export GEMINI_API_KEY=your_gemini_api_key_here
 docker compose up --build
 ```
-*Note: The web server waits via healthchecks until the PostgreSQL database is fully ready.*
+*Note: The web server will wait automatically until the database is ready.*
 
-## API Endpoints
+#### Option B: Running Locally (Bare Metal)
+If you prefer running without Docker (uses a local SQLite DB for testing):
+```bash
+python -m venv venv
+# Windows: .\venv\Scripts\Activate.ps1
+# Mac/Linux: source venv/bin/activate
 
-- **`POST /api/v1/portfolios/`**: Create a new portfolio profile.
-- **`POST /api/v1/portfolios/{id}/transactions/`**: Push transaction data to a portfolio.
-- **`POST /api/v1/portfolios/{id}/audit/`**: Trigger the Risk Engine, evaluate compliance rules, and generate an AI-powered summary via Gemini.
-- **`GET /api/v1/portfolios/{id}/history/`**: Fetch all historical audit results.
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
 
-*You can test these easily using the provided `finaudit_postman_collection.json` inside Postman.*
+---
 
-## Testing
-Run the PyTest test suite (defaults safely to in-memory SQLite):
+## 💻 How to Use FinAudit-Py
+
+Once the server is running (usually at `http://localhost:8000`), you can interact with it via the auto-generated Swagger UI or Postman.
+
+### Using the Interactive Swagger UI
+1. Open your browser and go to **[http://localhost:8000/docs](http://localhost:8000/docs)**
+2. **Create a Portfolio:** Scroll to `POST /api/v1/portfolios/`, click **Try it out**, enter a client name like "John Doe", and hit **Execute**. (Note the ID returned, e.g., `1`).
+3. **Add Transactions:** Go to `POST /api/v1/portfolios/{id}/transactions/`. Use the portfolio ID you just created, and add transactions (e.g., `"transaction_type": "buy"`, `"asset_symbol": "AAPL"`, `"amount": 150000.0`).
+4. **Run the Audit:** Go to `POST /api/v1/portfolios/{id}/audit/` and hit **Execute**. The engine will evaluate the risk, call the Gemini AI, and return a beautiful, AI-generated executive summary of the violations directly in the API response!
+5. **View History:** Use `GET /api/v1/portfolios/{id}/history/` to see past audits for a given portfolio.
+
+### Using Postman
+We have included a pre-configured Postman collection to make testing even easier!
+1. Open Postman.
+2. Import the `finaudit_postman_collection.json` file found in the root directory.
+3. Use the pre-built requests to test the workflow instantly.
+
+---
+
+## 🧪 Running Tests
+To ensure everything is working correctly, run the full PyTest suite:
 ```bash
 pytest
 ```
