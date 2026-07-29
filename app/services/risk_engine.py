@@ -16,9 +16,10 @@ class RiskEvaluator:
             if t.asset_symbol not in holdings:
                 holdings[t.asset_symbol] = 0.0
                 
-            if t.transaction_type == "buy":
+            tx_type = t.transaction_type.lower() if t.transaction_type else ""
+            if tx_type == "buy":
                 holdings[t.asset_symbol] += t.amount
-            elif t.transaction_type == "sell":
+            elif tx_type == "sell":
                 holdings[t.asset_symbol] -= t.amount
 
             # Rule: Flag sudden large volume transactions (> $100,000)
