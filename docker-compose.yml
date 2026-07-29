@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: finaudit_db
+    environment:
+      POSTGRES_USER: finaudit
+      POSTGRES_PASSWORD: finaudit_password
+      POSTGRES_DB: finaudit_db
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finaudit -d finaudit_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: finaudit_web
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - POSTGRES_USER=finaudit
+      - POSTGRES_PASSWORD=finaudit_password
+      - POSTGRES_DB=finaudit_db
+      - POSTGRES_SERVER=db
+      - POSTGRES_PORT=5432
+      # Required connection string using the psycopg3 driver!
+      - DATABASE_URL=postgresql+psycopg://finaudit:finaudit_password@db:5432/finaudit_db
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-your_gemini_api_key_here}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
